@@ -1,7 +1,8 @@
 // What the first-run setup shows: whether Bield can see what it needs to,
-// with a hint for each thing it can't, and when to send an admin there.
+// with a hint for each thing it can't.
 
 import { roleLabel } from './access.js';
+import { onHub } from './alerts.js';
 import {
 	NetworkNetBird,
 	type Collector,
@@ -69,7 +70,7 @@ function tailscaleCheck(s: Snapshot | null, mode: TailscaleMode | undefined): Se
 					: 'Restart Bield. If its node was logged out of the tailnet, open the setup page on its machine to log it in again.'
 		};
 	}
-	const others = s.devices.filter((d) => !d.self).length;
+	const others = s.devices.filter((d) => !d.self && !onHub(d)).length;
 	const how =
 		mode === 'embedded'
 			? 'Bield is its own machine on the tailnet'
@@ -112,7 +113,7 @@ function netbirdCheck(s: Snapshot): SetupCheck {
 			hint: 'Make sure NetBird is connected on this machine (netbird status), and that BIELD_NETBIRD_URL and BIELD_NETBIRD_TOKEN are right. Bield keeps trying, and needs a restart only if you change them.'
 		};
 	}
-	const others = s.devices.filter((d) => !d.self).length;
+	const others = s.devices.filter((d) => !d.self && !onHub(d)).length;
 	const parts = ["Using this machine's NetBird"];
 	if (s.hub.controlUrl) {
 		parts.push(`management server ${controlHost(s.hub.controlUrl)}`);
@@ -267,44 +268,6 @@ export function stepOf(param: string | null): SetupStep {
 export function nextStep(step: SetupStep): SetupStep | null {
 	const i = setupSteps.findIndex((s) => s.value === step);
 	return setupSteps[i + 1]?.value ?? null;
-}
-
-/**
- * Whether to send the caller to the setup: they're an admin, the hub says no
- * one has finished it, and they haven't been sent in this browser tab.
- */
-export function shouldOpenSetup(
-	admin: boolean,
-	hub: { setupDone: boolean } | undefined,
-	alreadySent: boolean
-): boolean {
-	return admin && hub !== undefined && !hub.setupDone && !alreadySent;
-}
-
-const sentKey = 'bield:setup-sent';
-
-/** Whether this browser tab has been sent to the setup, or has left it. */
-export function setupSent(): boolean {
-	try {
-		return sessionStorage.getItem(sentKey) === '1';
-	} catch {
-		// Storage can be off, such as in a private window. The setup then
-		// opens again on the next visit to the overview, which is harmless.
-		return false;
-	}
-}
-
-/**
- * Remembers that this tab has been sent to the setup, so the overview doesn't
- * send it again, such as when an admin leaves without finishing, or finishes
- * before the hub's snapshot says so.
- */
-export function markSetupSent(): void {
-	try {
-		sessionStorage.setItem(sentKey, '1');
-	} catch {
-		// See setupSent.
-	}
 }
 
 /**
