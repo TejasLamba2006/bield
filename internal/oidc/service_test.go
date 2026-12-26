@@ -108,7 +108,7 @@ func TestProvider(t *testing.T) {
 		}
 	}))
 	defer provider.Close()
-	cfg := config.OIDC{Issuer: provider.URL, ClientID: "client", ClientSecret: "secret", PublicURL: "https://dashboard.test", SessionTTL: 8 * time.Hour, TokenEncryptionKey: make([]byte, 32), DefaultRole: "viewer", AdminGroups: []string{"staff"}, OfflineAccessEnabled: true}
+	cfg := config.OIDC{Issuer: provider.URL, ClientID: "client", ClientSecret: "secret", PublicURL: "https://dashboard.test", SessionTTL: 8 * time.Hour, TokenEncryptionKey: make([]byte, 32), DefaultRole: "viewer", AdminGroups: []string{"staff"}, OfflineAccessEnabled: true, ExtraScopes: []string{"groups"}}
 	store := memory{}
 	now := time.Now()
 	start := func() *Service {
@@ -136,7 +136,7 @@ func TestProvider(t *testing.T) {
 		}
 		q := u.Query()
 		auth.Store(q)
-		if q.Get("code_challenge_method") != "S256" || q.Get("nonce") == "" || !strings.Contains(q.Get("scope"), "offline_access") || q.Get("prompt") != "consent" {
+		if q.Get("code_challenge_method") != "S256" || q.Get("nonce") == "" || q.Get("scope") != "openid profile email offline_access groups" || q.Get("prompt") != "consent" {
 			t.Fatal("missing authorization parameters")
 		}
 		r := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/auth/oidc/callback?code="+code+"&state="+q.Get("state"), nil)

@@ -63,9 +63,17 @@ Restart Bield again, and they can sign in.
 > [!NOTE]
 > A new username or a new client ID gives a person a new subject ID, and they lose their role in Bield until you add the new one.
 
-## Groups don't work yet
+## Use groups
 
-Leave `BIELD_OIDC_ADMIN_GROUPS` and `BIELD_OIDC_VIEWER_GROUPS` unset. Tinyauth only sends a person's groups to an app that asks for the `groups` scope, and Bield doesn't ask for it ([#329](https://github.com/manasseh-fikadu/bield/issues/329)), so a group matches nobody. Use subject IDs.
+Tinyauth only sends a person's groups to an app that asks for the `groups` scope. To give roles by group instead of by subject ID, have Bield ask for it:
+
+```sh
+BIELD_OIDC_EXTRA_SCOPES='["groups"]'
+BIELD_OIDC_ADMIN_GROUPS='["<admin group>"]'
+BIELD_OIDC_VIEWER_GROUPS='["<viewer group>"]'
+```
+
+Take the subject IDs out when you switch. They keep working next to groups, so someone listed there keeps their role after they leave the group.
 
 ## How long a session lasts
 
