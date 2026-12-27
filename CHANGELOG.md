@@ -26,6 +26,7 @@ What changed in each release of Bield, newest first. The [changelog page](https:
 - The Checks page shows each check's last 24 hours, an hour a bar, next to the uptime of that same time.
 - The Activity page is by day, and an event that repeats is one line that opens.
 - On the Docker page, each group says how many of its containers are up, with those that aren't first, and the list of machines says the same for each.
+- The history of metrics and round-trip times takes about half the space in Bield's database. Bield converts the history you have when it first starts, which takes seconds for most people, and a minute or two with hundreds of machines and months of history. The database file doesn't get smaller then, but Bield fills the free space in it before the file grows again ([#363](https://github.com/manasseh-fikadu/bield/issues/363)).
 - Speeds are in KB/s and MB/s everywhere, a machine's home relay shows its city, and the browser's tab says which page it is.
 
 ### Fixed
